@@ -1,4 +1,4 @@
-# ai-agent：AI 心理健康助手的无状态智能层
+# ai-agent：AI 心理健康助手的无状态智能层（SpringAI+LangGraph）
 
 Java 负责业务、权限、会话、SSE；这里只负责 **RAG 索引与检索**（W2 再加结构化分析与 LangGraph 工作流）。
 **Python 不连接业务数据库，也不持有用户数据**——数据由 Java 放进请求体。
