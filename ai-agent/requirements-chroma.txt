@@ -1,0 +1,3 @@
+# 可选的 Chroma 向量库。不装也能跑：STORE_BACKEND=auto 会自动退回 JSON 存储。
+-r requirements.txt
+chromadb>=1.0,<2.0

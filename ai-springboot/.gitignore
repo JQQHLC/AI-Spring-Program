@@ -1,0 +1,15 @@
+node_modules/
+
+# Maven 构建产物
+target/
+
+# 本地上传的文件（运行时产生，不要提交）
+files/
+
+# 日志
+*.log
+run.log
+
+# IDEA
+.idea/
+*.iml

@@ -1,0 +1,39 @@
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# 日志与构建产物
+*.log
+target/
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.venv/
+
+# 本地环境变量，仅提交示例文件
+.env
+.env.*
+!.env.example
+!**/.env.example
+!**/.env.remote.example
+
+# 运行数据、上传文件与本地含业务数据的导出备份
+ai-agent/data/
+ai-agent/pip-*/
+ai-springboot/files/
+mental_health_assistant.sql
+
+# 本地文档、面试题与临时脚本，不提交到代码仓库
+docs/
+docgen/
+*.docx
+*.pdf
+*.bak
+.feisuan/
+ai-agent/scripts/tmp_*.py
+ai-agent/eval/report*.json
+ai-springboot/HELP.md
+ai-vue/README.md
+ai-vue/index.md

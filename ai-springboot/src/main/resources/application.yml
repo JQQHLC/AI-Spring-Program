@@ -1,0 +1,56 @@
+spring:
+  # Spring Boot 不认 .env，这里把它当 properties 导入，本地跑 mvn spring-boot:run 也能读到根目录 .env
+  # （Docker 部署时由 compose 注入环境变量，这两行 optional 找不到文件也不报错）
+  config:
+    import:
+      - optional:file:./.env[.properties]
+      - optional:file:../.env[.properties]
+  datasource:
+    # 本地启动时从根目录 .env 读取；Docker 启动时由 compose 注入 SPRING_DATASOURCE_* 环境变量
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/mental_health_assistant?useSSL=false&serverTimezone=UTC}
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:${MYSQL_ROOT_PASSWORD:}}
+  servlet:
+    multipart:
+      # 文章封面等图片上传用，默认上限只有 1MB
+      max-file-size: 10MB
+      max-request-size: 10MB
+  ai:
+    # 401/400 这类错误没必要重试，否则前端要等很久才看到错误提示
+    retry:
+      max-attempts: 1
+    openai:
+      # 千问（阿里云百炼）OpenAI 兼容模式，改 key 只需换 .env 里的 LLM_API_KEY
+      # 注意：Spring AI 2.0 改用官方 openai-java SDK，base-url 后面只会拼 /chat/completions，
+      # 所以这里必须写到 /compatible-mode/v1；旧版的 completions-path 在 2.0 已失效，写了也不生效。
+      api-key: ${LLM_API_KEY:${DASHSCOPE_API_KEY:sk-placeholder}}
+      base-url: ${LLM_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
+      chat:
+        options:
+          model: ${LLM_MODEL:qwen-plus}
+          tool-calling:
+            enabled: true
+#服务端口
+server:
+  port: 8080
+# JWT配置
+jwt:
+  # 必须通过环境变量 / 根目录 .env 提供，禁止把真实密钥写入仓库
+  secret: ${JWT_SECRET}
+  expiration: 86400000  # 24小时（毫秒）
+  refresh-expiration: 604800000  # 7天（毫秒）
+  header: Authorization  # token头部名称
+  token-prefix: "Bearer "  # token前缀
+
+# Python 智能层（RAG）。Python 没启动或超时，会自动降级为无 RAG 的 Spring AI 回答。
+app:
+  agent:
+    enabled: ${AGENT_ENABLED:true}
+    base-url: ${AGENT_BASE_URL:http://127.0.0.1:8000}
+    token: ${AGENT_TOKEN}
+    timeout-ms: ${AGENT_TIMEOUT_MS:900}
+    index-timeout-ms: ${AGENT_INDEX_TIMEOUT_MS:30000}
+    workflow-timeout-ms: ${AGENT_WORKFLOW_TIMEOUT_MS:60000}
+    connect-timeout-ms: 300
+    top-k: 4
+    max-context-chars: 2400
